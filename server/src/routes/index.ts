@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authRouter } from './authRoutes';
 
 export const apiRouter = Router();
 
@@ -8,3 +9,5 @@ apiRouter.get('/health', (_req, res) => {
     data: { status: 'ok', timestamp: new Date().toISOString() },
   });
 });
+
+apiRouter.use('/auth', authRouter);
