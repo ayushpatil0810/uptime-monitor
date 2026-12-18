@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { RiDeleteBinLine, RiPulseLine } from '@remixicon/react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/base/buttons/button';
 import { Spinner } from '@/components/base/spinner/spinner';
 import { ApiError } from '../api/axiosClient';
+import { BackToDashboard } from '../components/BackToDashboard';
 import { CheckHistoryTable } from '../components/CheckHistoryTable';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { checkDateTime, MonitorMetrics } from '../components/MonitorCard';
@@ -12,15 +13,11 @@ import { MonitorFormModal } from '../components/MonitorFormModal';
 import { StatusBadge } from '../components/StatusBadge';
 import { useMonitorDetail } from '../hooks/useMonitorDetail';
 
-function BackLink() {
-  return <Link className="self-start text-body-medium underline underline-offset-4" to="/">Back to Dashboard</Link>;
-}
-
 function MonitorNotFound() {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:py-10">
+      <BackToDashboard />
       <h1 className="text-title-2-medium">Monitor not found</h1>
-      <BackLink />
     </main>
   );
 }
@@ -43,13 +40,18 @@ function MonitorDetail({ id }: { id: string }) {
   }
 
   if (loading) {
-    return <main className="flex justify-center py-12"><Spinner aria-label="Loading monitor" /></main>;
+    return (
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:py-10">
+        <BackToDashboard />
+        <div className="flex justify-center py-12"><Spinner aria-label="Loading monitor" /></div>
+      </main>
+    );
   }
   if (error?.status === 404) return <MonitorNotFound />;
   if (error || !monitor) {
     return (
-      <main className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-5 py-10">
-        <BackLink />
+      <main className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-5 py-8 sm:py-10">
+        <BackToDashboard />
         <p role="alert" className="text-body-regular text-text-error-primary">
           {error?.message ?? 'Unable to load monitor'}
         </p>
@@ -61,7 +63,7 @@ function MonitorDetail({ id }: { id: string }) {
   const busy = checkingNow || loadingHistory;
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:py-10">
-      <BackLink />
+      <BackToDashboard />
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
