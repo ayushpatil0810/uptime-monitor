@@ -150,3 +150,10 @@ The verified AI development history in [docs/11-CODE0-USAGE-LOG.md](docs/11-CODE
 - **No live dashboard push**: Metrics refresh on load, manual refresh, or action; scheduled checks do not push live updates over WebSockets/SSE.
 
 See [docs/12-KNOWN-LIMITATIONS.md](docs/12-KNOWN-LIMITATIONS.md) for full details.
+
+---
+
+## Contributors
+
+- **Ayush Patil**
+- **Code-Zero** (code0)
