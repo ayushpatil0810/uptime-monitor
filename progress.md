@@ -1,5 +1,5 @@
 # Progress
 
-- **Complete.** T01–T15 cover setup, auth, monitor CRUD and history, 24-hour metrics, and on-demand checks.
-- **Verified.** Server type checking and live MongoDB/API checks passed. Controlled HTTP responses verified ping errors and check-now metric updates.
-- **Next.** T16 adds the scheduled check runner.
+- **Complete.** T01–T20 include scheduled checks, graceful shutdown, the client API and session, routing, and login and registration.
+- **Verified.** Type checks, the Vite build, a live cron tick and shutdown, and Chrome auth flows against the local API passed.
+- **Next.** T21 adds reusable monitor components. Dashboard and detail screens are wired in T22–T23.

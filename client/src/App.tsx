@@ -3,7 +3,9 @@ import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RegisterPage } from './pages/RegisterPage';
 
 function AuthLayout() {
   return (
@@ -40,8 +42,8 @@ export function App() {
           <Navbar />
           <Routes>
             <Route element={<AuthLayout />}>
-              <Route path="/login" element={<h1 className="text-title-2-medium">Sign in</h1>} />
-              <Route path="/register" element={<h1 className="text-title-2-medium">Create account</h1>} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<MonitorRoute />} />
