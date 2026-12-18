@@ -131,13 +131,13 @@ Backend tests start their own temporary MongoDB instance via `mongodb-memory-ser
 ---
 
 ## AI Development Experience (Code0)
-The verified AI development history in [docs/11-CODE0-USAGE-LOG.md](docs/11-CODE0-USAGE-LOG.md) covers work completed with Codex in this workspace (Code0-specific evidence remains pending):
+I used **CodeZero** (`frigga.code0` by Frigga Cloud Labs) in VS Code to explore the `uptime-monitor` codebase visually, alongside **Codex** for implementation and verification. Full notes are in [docs/11-CODE0-USAGE-LOG.md](docs/11-CODE0-USAGE-LOG.md).
 
-1. **T05 · User model**: Added schema validation, unique email index, default `passwordHash` exclusion, and safe JSON serialization. Strict type checking caught a missing timestamp field on the inferred document type, which was fixed by making schema types explicit and verified against MongoDB.
-2. **T16–T17 · Scheduler and shutdown**: Implemented due-monitor selection, overlap prevention, and graceful shutdown draining the active tick. Verified interval boundaries, skipped paused monitors, isolated rejected checks, and live cron persistence.
-3. **T18–T20 · Authentication UI**: Built session restoration, protected routes, and Board UI login/register forms. Browser testing verified registration, loading states, inline/server errors, logout, reload persistence, and automatic session clearing on `401`.
-4. **T21–T23 · Monitor UI**: Built dashboard CRUD, **Check now**, and paginated check history. Browser QA caught an accessibility warning on interval options (fixed with explicit text values), verified retry behavior on paginated history, and added route splitting to remove the production bundle-size warning.
-5. **T26–T27 · Automated tests**: Added scheduler/ping unit tests and component tests for login, dashboard, and monitor detail. Narrowed the DNS mock to the all-address lookup overload and scoped the observer stub for `jsdom` compatibility.
+1. **Architecture & dependency inspection (CodeZero Graph)**: Used the CodeZero **Graph** view (`Modules` mode) on `ayushpatil0810/uptime-monitor` to inspect how the backend (`services`, `utils`, `server/src/middleware`) and frontend (`pages`, `components`) depend on each other and confirm the layered structure.
+2. **T05 · User model (Codex)**: Added schema validation, unique email index, default `passwordHash` exclusion, and safe JSON serialization. Strict type checking caught a missing timestamp field on the inferred document type, which was fixed by making schema types explicit and verified against MongoDB.
+3. **T16–T17 · Scheduler and shutdown (Codex)**: Implemented due-monitor selection, overlap prevention, and graceful shutdown draining the active tick. Verified interval boundaries, skipped paused monitors, isolated rejected checks, and live cron persistence.
+4. **T18–T20 · Authentication UI (Codex)**: Built session restoration, protected routes, and Board UI login/register forms. Browser testing verified registration, loading states, inline/server errors, logout, reload persistence, and automatic session clearing on `401`.
+5. **T21–T23 · Monitor UI & T26–T27 · Tests (Codex)**: Built dashboard CRUD, **Check now**, and paginated check history, plus unit/component tests. Browser QA caught an accessibility warning on interval options (fixed with explicit text values), added route splitting for bundle size, narrowed the DNS mock overload, and scoped the observer stub for `jsdom`.
 
 ---
 
