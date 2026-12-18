@@ -1,5 +1,5 @@
 # Progress
 
-- **Complete.** T01–T25 include the monitor dashboard and detail screens, check history, and the backend integration suite.
-- **Verified.** Type checks, the Vite build, Chrome monitor flows, and 22 Jest integration tests passed. Open-handle detection reported no leaks.
-- **Next.** T26 adds ping and scheduler unit tests.
+- **Complete locally.** Added the remaining tests, ran browser QA, finalized the README with screenshots, and audited a fresh clone.
+- **Verified.** Both packages installed and passed type checks, all 38 tests passed, and the fresh clone ran real scheduled and on-demand checks.
+- **Open for submission.** GitHub publication and verification, genuine Code0 records, developer review, and production dependency advisories.
