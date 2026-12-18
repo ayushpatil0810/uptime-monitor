@@ -82,6 +82,22 @@ test.each([
   });
 });
 
+test.each(['ENOTFOUND', 'EAI_AGAIN', 'ENODATA'])(
+  'records DNS %s failure as down without calling HTTP or labeling it an SSRF error',
+  async (code) => {
+    jest.mocked(dnsLookupAll.lookup).mockRejectedValue(
+      Object.assign(new Error(`getaddrinfo ${code}`), { code })
+    );
+    const { checkResult } = await checkMonitor(await createMonitor());
+    expect(axios.get).not.toHaveBeenCalled();
+    expect(await CheckResult.findById(checkResult.id)).toMatchObject({
+      status: 'down',
+      statusCode: null,
+      errorMessage: 'Hostname could not be resolved',
+    });
+  }
+);
+
 test('shares a first probe when another caller checks the same target concurrently', async () => {
   const monitor = await createMonitor();
   await Promise.all([checkMonitor(monitor), checkMonitor(monitor)]);

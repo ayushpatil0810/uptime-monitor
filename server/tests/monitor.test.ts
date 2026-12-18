@@ -73,6 +73,32 @@ test.each([
   expect(axios.get).toHaveBeenCalledWith(url, expect.objectContaining({ maxRedirects: 0 }));
 });
 
+test('saves a monitor with an unresolvable hostname and records it as down', async () => {
+  const url = 'https://hehe.ayushpatil.in';
+  jest.spyOn(dnsLookupAll, 'lookup').mockRejectedValue(
+    Object.assign(new Error('getaddrinfo ENOTFOUND hehe.ayushpatil.in'), { code: 'ENOTFOUND' })
+  );
+  const monitor = await addMonitor(ownerToken, { url });
+  expect(monitor).toMatchObject({ url, lastStatus: 'down', uptimePercentage24h: 0 });
+  expect(axios.get).not.toHaveBeenCalled();
+  expect(await CheckResult.findOne({ monitor: monitor.id })).toMatchObject({
+    status: 'down',
+    statusCode: null,
+    errorMessage: 'Hostname could not be resolved',
+  });
+});
+
+test('still rejects a hostname resolving to a private IP on creation', async () => {
+  jest.spyOn(dnsLookupAll, 'lookup').mockResolvedValue([{ address: '192.168.1.10', family: 4 }]);
+  const { body } = await request(app).post(endpoint).auth(ownerToken, { type: 'bearer' })
+    .send({ ...input, url: 'https://internal.example.test' }).expect(400);
+  expect(body).toMatchObject({
+    success: false,
+    errors: [{ field: 'url', message: 'URL must resolve to a public IP address' }],
+  });
+  expect(await Monitor.countDocuments()).toBe(0);
+});
+
 test.each([
   ['intervalMinutes', 7],
   ['url', 'ftp://example.com'],

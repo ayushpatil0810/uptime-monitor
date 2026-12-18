@@ -103,7 +103,8 @@ export async function createMonitor(
 
 async function validateMonitorUrl(url: string): Promise<void> {
   try {
-    await validateUrlForSsrf(url);
+    // Allow unresolvable domains to be saved; pingService still requires public DNS before requesting.
+    await validateUrlForSsrf(url, { allowUnresolved: true });
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 400) {
       throw new ApiError(400, 'Validation failed', [{ field: 'url', message: error.message }]);

@@ -55,7 +55,18 @@ function parseHttpTarget(rawUrl: string): URL {
   return url;
 }
 
-export async function validateUrlForSsrf(rawUrl: string): Promise<void> {
+export const UNRESOLVED_HOSTNAME_MESSAGE = 'URL hostname could not be resolved';
+const UNRESOLVED_DNS_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ENODATA']);
+
+function isUnresolvedDnsError(error: unknown): boolean {
+  const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  return typeof code === 'string' && UNRESOLVED_DNS_CODES.has(code);
+}
+
+export async function validateUrlForSsrf(
+  rawUrl: string,
+  { allowUnresolved = false }: { allowUnresolved?: boolean } = {}
+): Promise<void> {
   const { hostname } = parseHttpTarget(rawUrl);
   const host = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '');
 
@@ -69,12 +80,22 @@ export async function validateUrlForSsrf(rawUrl: string): Promise<void> {
   } else {
     try {
       addresses = (await dns.lookup(hostname, { all: true })).map(({ address }) => address);
-    } catch {
-      throw new ApiError(400, 'URL hostname could not be resolved');
+    } catch (error) {
+      if (allowUnresolved && isUnresolvedDnsError(error)) {
+        return;
+      }
+      throw new ApiError(400, UNRESOLVED_HOSTNAME_MESSAGE);
     }
   }
 
-  if (addresses.length === 0 || addresses.some((address) => !isPublicAddress(address))) {
+  if (addresses.length === 0) {
+    if (allowUnresolved) {
+      return;
+    }
+    throw new ApiError(400, 'URL must resolve to a public IP address');
+  }
+
+  if (addresses.some((address) => !isPublicAddress(address))) {
     throw new ApiError(400, 'URL must resolve to a public IP address');
   }
 }

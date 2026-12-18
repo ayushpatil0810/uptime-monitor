@@ -4,7 +4,7 @@ import { env } from '../config/env';
 import { CheckResult } from '../models/CheckResult';
 import { Monitor } from '../models/Monitor';
 import { ApiError } from '../utils/ApiError';
-import { validateUrlForSsrf } from '../utils/ssrfGuard';
+import { UNRESOLVED_HOSTNAME_MESSAGE, validateUrlForSsrf } from '../utils/ssrfGuard';
 
 type MonitorTarget = Pick<InstanceType<typeof Monitor>, '_id' | 'user' | 'url'>;
 
@@ -41,7 +41,10 @@ async function ping(url: string): Promise<PingResult> {
       status: 'down',
       statusCode: null,
       responseTimeMs: 0,
-      errorMessage: `SSRF validation failed: ${error.message}`,
+      errorMessage:
+        error.message === UNRESOLVED_HOSTNAME_MESSAGE
+          ? 'Hostname could not be resolved'
+          : `SSRF validation failed: ${error.message}`,
     };
   }
 
