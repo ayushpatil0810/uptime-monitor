@@ -1,5 +1,6 @@
 # Progress
 
-- **T01 ready for review.** Initialized Git, strict TypeScript packages, Vite, and local environment templates.
-- **Verified.** Both installs and dependency checks passed, along with client type checking and a backend TypeScript smoke check.
-- **Next.** T02 after approval. The MongoDB test binary download is deferred until the test harness.
+- **T01 approved.** Git, strict TypeScript packages, Vite, and environment templates are in place.
+- **T02 ready for review.** Added typed backend configuration and a logger that stays quiet in tests.
+- **Verified.** Server type checking, missing-setting errors, defaults, and logger behavior passed.
+- **Next.** T03 after approval.
