@@ -67,8 +67,11 @@ test('records a timeout as down with no HTTP status', async () => {
   });
 });
 
-test('blocks a hostname that resolves to a private address before issuing HTTP', async () => {
-  jest.mocked(dnsLookupAll.lookup).mockResolvedValue([{ address: '192.168.1.10', family: 4 }]);
+test.each([
+  { address: '192.168.1.10', family: 4 },
+  { address: '64:ff9b::c0a8:10a', family: 6 },
+])('blocks a hostname resolving to a private address before issuing HTTP', async (address) => {
+  jest.mocked(dnsLookupAll.lookup).mockResolvedValue([address]);
   const { checkResult } = await checkMonitor(await createMonitor());
   expect(dns.lookup).toHaveBeenCalledWith('monitor.example.test', { all: true });
   expect(axios.get).not.toHaveBeenCalled();
@@ -77,4 +80,11 @@ test('blocks a hostname that resolves to a private address before issuing HTTP',
     statusCode: null,
     errorMessage: expect.stringContaining('SSRF validation failed'),
   });
+});
+
+test('shares a first probe when another caller checks the same target concurrently', async () => {
+  const monitor = await createMonitor();
+  await Promise.all([checkMonitor(monitor), checkMonitor(monitor)]);
+  expect(axios.get).toHaveBeenCalledTimes(1);
+  expect(await CheckResult.countDocuments({ monitor: monitor.id })).toBe(1);
 });

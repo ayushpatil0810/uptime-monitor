@@ -17,9 +17,9 @@ Use this guide to review how every major part of **Service Uptime Monitor** work
 ---
 
 ## 2. Background Scheduler (`schedulerService.ts`)
-- **How it works**: `node-cron` runs `runDueChecks()` every minute (`* * * * *`). It queries active monitors (`isActive: true`), filters those where `lastCheckedAt` is `null` or older than `intervalMinutes * 60000` ms, and runs `pingService.checkMonitor` on each using `Promise.allSettled`. An `isRunning` boolean prevents overlapping ticks if a batch takes longer than 60 seconds.
+- **How it works**: Creation checks the saved monitor immediately. `node-cron` runs `runDueChecks()` every five seconds (`*/5 * * * * *`). It selects active monitors without a completed check or whose last check was at least `intervalMinutes * 60000` ms ago. `Promise.allSettled` isolates failures, and an active-run promise prevents overlapping ticks.
 - **Likely Questions & Model Answers**:
-  1. *Why run the cron every 1 minute instead of creating one cron job per monitor?*
+  1. *Why use one scheduler instead of creating a cron job per monitor?*
      > A single 1-minute tick scales much better in memory and avoids dynamically creating/destroying cron timers whenever a user edits, pauses, or deletes a monitor.
   2. *Why use `Promise.allSettled` instead of `Promise.all`?*
      > `Promise.all` fails fast if any single promise rejects. `Promise.allSettled` guarantees that an unexpected error on one monitor never blocks checks for all other due monitors.

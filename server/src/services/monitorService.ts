@@ -2,6 +2,7 @@ import type { Types } from 'mongoose';
 import { CheckResult } from '../models/CheckResult';
 import { Monitor } from '../models/Monitor';
 import { ApiError } from '../utils/ApiError';
+import { logger } from '../utils/logger';
 import { validateUrlForSsrf } from '../utils/ssrfGuard';
 import { checkMonitor } from './pingService';
 
@@ -133,7 +134,21 @@ export async function createMonitor(
     intervalMinutes,
     isActive,
   });
-  return toMonitorDto(monitor);
+  let initialCheck: Awaited<ReturnType<typeof checkMonitor>>;
+  try {
+    initialCheck = await checkMonitor(monitor);
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 404) {
+      throw error;
+    }
+    // A failed check write should not turn a completed create into a retryable error.
+    logger.error('Initial monitor check could not be saved');
+    return toMonitorDto(monitor);
+  }
+  return toMonitorDto(initialCheck.monitor, {
+    uptimePercentage24h: initialCheck.checkResult.status === 'up' ? 100 : 0,
+    avgResponseTimeMs24h: initialCheck.checkResult.responseTimeMs,
+  });
 }
 
 async function validateMonitorUrl(url: string): Promise<void> {

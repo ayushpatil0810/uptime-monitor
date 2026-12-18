@@ -27,9 +27,9 @@ function isPublicAddress(address: string): boolean {
     return false;
   }
 
-  // Canonicalize IPv6 before checking its prefix or embedded IPv4 octets.
+  // Apply IPv4 restrictions to mapped addresses and the well-known NAT64 prefix.
   const canonical = new URL(`http://[${address}]`).hostname.slice(1, -1);
-  const mapped = /^::ffff:([a-f\d]+):([a-f\d]+)$/.exec(canonical);
+  const mapped = /^(?:::ffff:|64:ff9b::)([a-f\d]+):([a-f\d]+)$/.exec(canonical);
   if (mapped) {
     const high = Number.parseInt(mapped[1], 16);
     const low = Number.parseInt(mapped[2], 16);

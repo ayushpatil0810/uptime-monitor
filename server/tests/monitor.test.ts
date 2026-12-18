@@ -1,3 +1,4 @@
+import { promises as dns, type LookupAddress, type LookupAllOptions } from 'node:dns';
 import axios from 'axios';
 import request from 'supertest';
 import { app } from '../src/app';
@@ -7,6 +8,9 @@ import { Monitor } from '../src/models/Monitor';
 
 const input = { name: 'Public API', url: 'https://1.1.1.1/', intervalMinutes: 5 };
 const endpoint = '/api/monitors';
+const dnsLookupAll: {
+  lookup: (hostname: string, options: LookupAllOptions) => Promise<LookupAddress[]>;
+} = dns;
 let ownerToken: string;
 
 async function register(email: string): Promise<string> {
@@ -22,6 +26,7 @@ async function addMonitor(token = ownerToken, overrides: Partial<typeof input> =
 }
 
 beforeEach(async () => {
+  jest.spyOn(axios, 'get').mockResolvedValue({ status: 200 });
   reset();
   ownerToken = await register('owner@example.com');
 });
@@ -30,16 +35,38 @@ test('rejects unauthenticated monitor requests', async () => {
   await request(app).get(endpoint).expect(401);
 });
 
-test('creates a pending monitor with null metrics', async () => {
+test('checks the monitor on creation and returns the first result in its metrics', async () => {
   const monitor = await addMonitor();
   expect(monitor).toMatchObject({
     ...input,
     isActive: true,
-    lastStatus: 'pending',
-    lastCheckedAt: null,
-    uptimePercentage24h: null,
-    avgResponseTimeMs24h: null,
+    lastStatus: 'up',
+    lastCheckedAt: expect.any(String),
+    uptimePercentage24h: 100,
+    avgResponseTimeMs24h: expect.any(Number),
   });
+  expect(await CheckResult.countDocuments({ monitor: monitor.id })).toBe(1);
+});
+
+test('saves a monitor and its first down result when the initial probe returns an HTTP error', async () => {
+  jest.mocked(axios.get).mockResolvedValueOnce({ status: 503 });
+  const monitor = await addMonitor();
+  expect(monitor).toMatchObject({ lastStatus: 'down', uptimePercentage24h: 0 });
+  expect(await CheckResult.findOne({ monitor: monitor.id })).toMatchObject({ statusCode: 503 });
+});
+
+test.each([
+  'https://flux.ayushpatil.in',
+  'https://flux.ayushpatil.in/',
+  'https://flux.ayushpatil.in/services/',
+])('accepts a public subdomain and checks the submitted URL %s', async (url) => {
+  jest.spyOn(dnsLookupAll, 'lookup').mockResolvedValue([
+    { address: '64:ff9b::401d:1141', family: 6 },
+    { address: '64.29.17.65', family: 4 },
+  ]);
+  const monitor = await addMonitor(ownerToken, { url });
+  expect(monitor.url).toBe(url);
+  expect(axios.get).toHaveBeenCalledWith(url, expect.objectContaining({ maxRedirects: 0 }));
 });
 
 test.each([
@@ -61,6 +88,7 @@ test('lists only owned monitors and calculates statistics from the last 24 hours
   const otherToken = await register('other@example.com');
   const monitor = await addMonitor();
   const otherMonitor = await addMonitor(otherToken, { name: 'Only visible to other user' });
+  await CheckResult.deleteMany({ monitor: monitor.id });
   const older = new Date(Date.now() - 25 * 60 * 60 * 1000);
   await CheckResult.create([
     { monitor: monitor.id, status: 'up', responseTimeMs: 100 },
@@ -104,6 +132,7 @@ test('deletes an owned monitor and cascades deletion of its checks', async () =>
 
 test('paginates history newest first with accurate metadata', async () => {
   const monitor = await addMonitor();
+  await CheckResult.deleteMany({ monitor: monitor.id });
   const now = Date.now();
   const checks = await CheckResult.create([1, 2, 3].map((offset) => ({
     monitor: monitor.id,
@@ -129,6 +158,7 @@ test('records check-now, updates the monitor, and refreshes metrics', async () =
     uptimePercentage24h: 100,
   });
   expect(await CheckResult.findById(body.data.checkResult.id)).not.toBeNull();
+  expect(await CheckResult.countDocuments({ monitor: monitor.id })).toBe(2);
   expect((await Monitor.findById(monitor.id).orFail()).lastCheckedAt?.toISOString())
     .toBe(body.data.checkResult.checkedAt);
 });

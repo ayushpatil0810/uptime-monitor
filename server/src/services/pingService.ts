@@ -69,7 +69,7 @@ async function ping(url: string): Promise<PingResult> {
   }
 }
 
-export async function checkMonitor(target: MonitorTarget) {
+async function runCheck(target: MonitorTarget) {
   const result = await ping(target.url);
   const checkedAt = new Date();
   const checkResult = await CheckResult.create({ monitor: target._id, ...result, checkedAt });
@@ -94,4 +94,18 @@ export async function checkMonitor(target: MonitorTarget) {
   }
 
   return { checkResult, monitor };
+}
+
+const checksInProgress = new Map<string, ReturnType<typeof runCheck>>();
+
+export function checkMonitor(target: MonitorTarget) {
+  const key = `${target._id}:${target.url}`;
+  const running = checksInProgress.get(key);
+  if (running) {
+    return running;
+  }
+
+  const check = runCheck(target).finally(() => checksInProgress.delete(key));
+  checksInProgress.set(key, check);
+  return check;
 }

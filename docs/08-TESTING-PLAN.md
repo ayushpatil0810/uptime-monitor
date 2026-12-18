@@ -22,7 +22,7 @@
 
 ### Module B: Monitors CRUD & History (`server/tests/monitor.test.ts`)
 1. Unauthenticated requests to `/api/monitors` return `401`.
-2. `POST /api/monitors` creates monitor with `lastStatus: 'pending'` and returns `201`.
+2. `POST /api/monitors` stores the first check and returns `201` with its status and metrics.
 3. `POST /api/monitors` rejects invalid `intervalMinutes` (e.g., `7`), non-http URL (`ftp://example.com`), and SSRF targets (`http://localhost:5000`, `http://127.0.0.1`) with `400`.
 4. `GET /api/monitors` returns only the authenticated user's monitors (User B cannot see User A's monitors) with accurate `uptimePercentage24h` and `avgResponseTimeMs24h`.
 5. `GET /api/monitors/:id` returns `404` when requesting another user's monitor ID and `400` for a malformed ObjectId.
@@ -86,7 +86,7 @@ npm --prefix client test
 - [x] Log out and verify that the dashboard redirects back to sign-in.
 - [x] Create an active one-minute monitor for `https://example.com`.
 - [x] Attempt to add `http://localhost:5000` and verify that the modal displays the validation error.
-- [x] Wait for the scheduled check and verify the transition from pending to up with 24-hour metrics.
+- [x] Verify the first check and metrics appear after saving, then wait for the monitor's scheduled interval and verify the next check.
 - [x] Click **Check now** and verify the newest row appears at the top of the history.
 - [x] Pause the monitor and verify that no new scheduled check is added during the next 65 seconds.
 - [x] Edit the monitor's name and interval and verify that the changes survive reload.

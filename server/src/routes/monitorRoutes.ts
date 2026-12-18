@@ -25,7 +25,7 @@ function monitorFields(partial: boolean) {
     .isLength({ max: 2048 })
     .withMessage('URL must be at most 2048 characters')
     .bail()
-    .isURL({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+    .custom((value: string) => /^https?:\/\//i.test(value) && URL.canParse(value))
     .withMessage('URL must be a valid HTTP or HTTPS URL');
   const interval = body('intervalMinutes')
     .custom((value: unknown) => ALLOWED_INTERVALS.some((minutes) => minutes === value))

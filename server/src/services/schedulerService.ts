@@ -43,7 +43,7 @@ export function startScheduler(): void {
     return;
   }
 
-  scheduledTask = cron.schedule('* * * * *', async () => {
+  scheduledTask = cron.schedule('*/5 * * * * *', async () => {
     try {
       await runDueChecks();
     } catch {

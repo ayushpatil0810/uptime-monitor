@@ -186,7 +186,7 @@ Returns all monitors owned by the authenticated user, enriched with 24-hour metr
 ---
 
 ### `POST /api/monitors`
-Creates a new monitor for the authenticated user.
+Creates a new monitor for the authenticated user, runs its first check, and returns the status and 24-hour metrics from that check.
 - **Auth Required**: Yes
 - **Request Body**:
   - `name` (string, required, 2–100 chars)
@@ -213,12 +213,12 @@ Creates a new monitor for the authenticated user.
       "url": "https://api.example.com/health",
       "intervalMinutes": 5,
       "isActive": true,
-      "lastStatus": "pending",
-      "lastCheckedAt": null,
-      "uptimePercentage24h": null,
-      "avgResponseTimeMs24h": null,
+      "lastStatus": "up",
+      "lastCheckedAt": "2026-01-15T10:30:01.000Z",
+      "uptimePercentage24h": 100,
+      "avgResponseTimeMs24h": 142,
       "createdAt": "2026-01-15T10:30:00.000Z",
-      "updatedAt": "2026-01-15T10:30:00.000Z"
+      "updatedAt": "2026-01-15T10:30:01.000Z"
     }
   }
 }

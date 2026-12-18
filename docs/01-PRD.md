@@ -31,7 +31,7 @@ Small engineering teams and indie developers run websites, landing pages, and ba
 | **FR-4** | Read Monitors (Dashboard Data) | Authenticated users can list only their own monitors, each enriched with `lastStatus`, `lastCheckedAt`, `uptimePercentage24h`, and `avgResponseTimeMs24h`. |
 | **FR-5** | Update & Toggle Monitor | Authenticated users can edit `name`, `url`, `intervalMinutes`, or toggle `isActive` (active/paused) on their own monitors. |
 | **FR-6** | Delete Monitor | Authenticated users can delete their own monitor, which also removes its stored `CheckResult` history. |
-| **FR-7** | Scheduled Background Checks | A `node-cron` scheduler runs every minute, finds active monitors due for a check (`lastCheckedAt` is `null` or older than `intervalMinutes`), pings each URL with a configurable timeout (`PING_TIMEOUT_MS`), and saves a `CheckResult`. |
+| **FR-7** | Scheduled Background Checks | Saving a monitor runs its first check. Every five seconds, the scheduler finds active monitors with no completed check or a check at least `intervalMinutes` old, pings their URLs with `PING_TIMEOUT_MS`, and saves the results. |
 | **FR-8** | Check Result Recording | Each check stores `status` (`up` for 2xx–3xx responses, `down` for 4xx–5xx or network/timeout errors), `statusCode` (or `null`), `responseTimeMs`, `errorMessage` (or `null`), and `checkedAt`. |
 | **FR-9** | Paginated Check History | Authenticated users can view a monitor's recent checks ordered newest-first with `page` and `limit` query parameters. |
 | **FR-10** | On-Demand Check ("Check Now") | Authenticated users can click "Check now" on the monitor detail page (`POST /api/monitors/:id/check-now`) to run an immediate check, save the result, and refresh the UI. |

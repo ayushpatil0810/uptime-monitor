@@ -16,7 +16,7 @@ flowchart LR
     API --> AuthMW[Auth & Rate-Limit<br/>Middleware]
     AuthMW --> Controllers[Thin Controllers]
     Controllers --> Services[Services Layer<br/>auth, monitor, ping]
-    Scheduler[node-cron Scheduler<br/>Every 1 minute] --> Services
+    Scheduler[node-cron Scheduler<br/>Polls every 5 seconds] --> Services
     Services --> SSRF[SSRF Guard<br/>DNS & IP Validation]
     SSRF -->|HTTP GET + Timeout| Targets[(External Websites<br/>& APIs)]
     Services --> Models[Mongoose Models]
@@ -38,9 +38,12 @@ Every HTTP request passes through a predictable Express middleware chain:
 ---
 
 ## 4. Scheduler & Ping Flow
+
+Monitor creation runs the first check after saving. The scheduler handles later checks when the monitor is active and its configured interval has elapsed.
+
 ```mermaid
 sequenceDiagram
-    participant Cron as node-cron (every 1 min)
+    participant Cron as node-cron (every 5 seconds)
     participant Sched as schedulerService
     participant DB as MongoDB
     participant Ping as pingService
