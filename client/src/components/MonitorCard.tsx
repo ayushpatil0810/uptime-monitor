@@ -1,3 +1,4 @@
+import { RiDeleteBinLine } from '@remixicon/react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/base/buttons/button';
 import type { Monitor } from '../api/monitorApi';
@@ -70,7 +71,8 @@ export function MonitorCard({ monitor, toggling, onToggle, onEdit, onDelete }: M
           {toggling ? 'Saving...' : isActive ? 'Pause' : 'Resume'}
         </Button>
         <Button size="small" variant="ghost" disabled={toggling} onClick={onEdit}>Edit</Button>
-        <Button size="small" variant="ghost" disabled={toggling} onClick={onDelete}>Delete</Button>
+        <Button size="small" variant="danger" leadingIcon={RiDeleteBinLine}
+          disabled={toggling} onClick={onDelete}>Delete</Button>
       </div>
     </article>
   );

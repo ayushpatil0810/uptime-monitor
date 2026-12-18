@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { Button } from '@/components/base/buttons/button';
-import { Input } from '@/components/base/input/input';
+import { RiPulseLine } from '@remixicon/react';
+import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { AuthCard } from '@/components/application/auth/auth-card';
 import { Spinner } from '@/components/base/spinner/spinner';
 import type { Registration } from '../api/authApi';
 import { ApiError } from '../api/axiosClient';
@@ -48,15 +48,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const registering = mode === 'register';
-  const title = registering ? 'Create account' : 'Sign in';
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit(form: FormData) {
     if (submitting) {
       return;
     }
 
-    const form = new FormData(event.currentTarget);
     const email = readField(form, 'email').trim();
     const password = readField(form, 'password');
     const input = { email, password, name: readField(form, 'name').trim() };
@@ -96,9 +93,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-title-2-medium">{title}</h1>
-      {formError && (
+    <AuthCard
+      mode={registering ? 'signup' : 'signin'}
+      busy={submitting}
+      onSubmit={submit}
+      nameProps={{ isInvalid: Boolean(errors.name), errorMessage: errors.name }}
+      emailProps={{ isInvalid: Boolean(errors.email), errorMessage: errors.email }}
+      passwordProps={{ isInvalid: Boolean(errors.password), errorMessage: errors.password }}
+      logo={
+        <div className="flex items-center gap-2 text-headline-medium">
+          <span className="rounded-xl bg-background-secondary-default p-2">
+            <RiPulseLine className="size-5 text-foreground-icon-primary" aria-hidden />
+          </span>
+          Service Uptime Monitor
+        </div>
+      }
+      status={formError && (
         <p
           role="alert"
           className="rounded-xl border border-border-error-default bg-background-tertiary-error px-3 py-2 text-body-regular text-text-error-primary"
@@ -106,49 +116,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {formError}
         </p>
       )}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        {registering && (
-          <Input
-            label="Name"
-            name="name"
-            autoComplete="name"
-            isRequired
-            isInvalid={Boolean(errors.name)}
-            errorMessage={errors.name}
-          />
-        )}
-        <Input
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          isRequired
-          isInvalid={Boolean(errors.email)}
-          errorMessage={errors.email}
-        />
-        <Input
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete={registering ? 'new-password' : 'current-password'}
-          isRequired
-          isInvalid={Boolean(errors.password)}
-          errorMessage={errors.password}
-        />
-        <Button type="submit" disabled={submitting} className="mt-2 w-full">
-          {submitting ? (registering ? 'Creating account...' : 'Signing in...') : title}
-        </Button>
-      </form>
-      <p className="text-center text-body-regular text-text-secondary">
-        {registering ? 'Already have an account? ' : 'New to Service Uptime Monitor? '}
-        <Link
-          to={registering ? '/login' : '/register'}
-          className="rounded-sm text-body-medium text-text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-border-focus-ring"
-        >
-          {registering ? 'Sign in' : 'Register'}
-        </Link>
-      </p>
-    </div>
+    />
   );
 }
 

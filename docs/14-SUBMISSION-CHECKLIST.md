@@ -1,13 +1,13 @@
 # 14 — Final Submission Checklist
 
-Complete every item before submitting your public GitHub repository.
+Complete the submission items before sharing the private GitHub repository with reviewers.
 
-The 2026-12-18 audit used a fresh clone of the local repository. GitHub publication, Code0-specific evidence, and the developer's independent review remain open.
+The 2026-12-18 audit used a fresh clone of the local repository. Code0-specific evidence and the developer's independent review remain open.
 
 ---
 
 ## 1. Repository Hygiene
-- [ ] Repository is **public** on GitHub.
+- [x] Repository exists on GitHub with **private** visibility. [Service Uptime Monitor](https://github.com/ayushpatil0810/uptime-monitor)
 - [x] Git history excludes `server/.env` and `client/.env`.
 - [x] `node_modules/` and `client/dist/` are ignored via `.gitignore`.
 - [x] `server/.env.example` and `client/.env.example` are committed and up to date.
@@ -48,7 +48,7 @@ The production audit reported critical findings affecting the MongoDB driver bun
 - [ ] Can open any file in `server/src/` or `client/src/` and explain what it does without guessing.
 
 ## 6. Fresh-Clone Final Verification
-- [ ] Cloned the public GitHub repo into a brand-new temporary directory.
+- [ ] Cloned the private GitHub repo into a brand-new temporary directory.
 - [x] Cloned the local Git repository into a brand-new temporary directory.
 - [x] Followed the README to install both packages with `npm ci` and create local `.env` files.
 - [x] Ran the documented type checks and test commands in both packages.

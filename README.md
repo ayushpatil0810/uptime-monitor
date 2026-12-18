@@ -5,7 +5,7 @@ Service Uptime Monitor helps small teams track whether their websites and APIs a
 ## Features
 
 - Register and sign in with JWT authentication and rate-limited auth routes.
-- Add, edit, pause, resume, and delete HTTP or HTTPS monitors. Choose 1, 5, 10, or 30-minute intervals.
+- Add, edit, pause, resume, and delete HTTP or HTTPS monitors. A new monitor runs its first check when saved. Active monitors then run at their chosen 1, 5, 10, or 30-minute interval.
 - See current status, last checked time, 24-hour uptime, and average response time.
 - Trigger a check on demand and browse paginated history with HTTP status, latency, and error messages.
 
@@ -21,13 +21,13 @@ Service Uptime Monitor helps small teams track whether their websites and APIs a
 - **Server** — Node.js, TypeScript, Express, Mongoose, MongoDB, `express-validator`, `jsonwebtoken`, `bcryptjs`, `node-cron`, Axios, Helmet, CORS, Morgan, and dotenv.
 - **Tests** — Jest, ts-jest, Supertest, and `mongodb-memory-server` on the server. Vitest, jsdom, and React Testing Library on the client.
 
-The React app calls an Express JSON API. Services handle database operations and monitor checks. A minute-by-minute scheduler runs in the API process. MongoDB stores check history with a TTL index, and the monitor service aggregates the latest 24 hours when the dashboard or detail page requests metrics. See the [architecture](docs/02-ARCHITECTURE.md) and [API specification](docs/04-API-SPEC.md).
+The React app calls an Express JSON API. Services handle database operations and monitor checks. The scheduler looks for due monitors every five seconds and respects each monitor’s interval. MongoDB stores check history with a TTL index, and the monitor service aggregates the latest 24 hours when the dashboard or detail page requests metrics. See the [architecture](docs/02-ARCHITECTURE.md) and [API specification](docs/04-API-SPEC.md).
 
 ## Local setup
 
 Use Node.js 24 LTS with npm 11. Start a local MongoDB instance or have a MongoDB Atlas connection string ready. Verification used Node.js 24 and MongoDB 7.
 
-Clone the repository and run these commands from its root.
+Clone the [private GitHub repository](https://github.com/ayushpatil0810/uptime-monitor) using an account with access, then run these commands from its root.
 
 ```sh
 npm --prefix server ci

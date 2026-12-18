@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RiPulseLine } from '@remixicon/react';
+import { RiDeleteBinLine, RiPulseLine } from '@remixicon/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/base/buttons/button';
 import { Spinner } from '@/components/base/spinner/spinner';
@@ -76,7 +76,8 @@ function MonitorDetail({ id }: { id: string }) {
             {checkingNow ? 'Checking...' : 'Check now'}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => setEditing(true)}>Edit</Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setDeleting(true)}>Delete</Button>
+          <Button variant="danger" leadingIcon={RiDeleteBinLine}
+            disabled={busy} onClick={() => setDeleting(true)}>Delete</Button>
         </div>
       </header>
       {actionError && <p role="alert" className="text-body-regular text-text-error-primary">{actionError}</p>}
