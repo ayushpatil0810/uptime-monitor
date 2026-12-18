@@ -15,6 +15,21 @@ export interface Monitor extends Required<MonitorInput> {
   avgResponseTimeMs24h: number | null;
   createdAt: string;
   updatedAt: string;
+  activity?: MonitorActivity;
+}
+
+export interface ActivityBucket {
+  index: number;
+  checks: number;
+  failures: number;
+  avgSuccessfulResponseMs: number | null;
+  sample: Pick<CheckResult, 'checkedAt' | 'statusCode' | 'errorMessage'>;
+}
+
+export interface MonitorActivity {
+  startAt: string;
+  bucketMinutes: number;
+  buckets: ActivityBucket[];
 }
 
 export interface CheckResult {

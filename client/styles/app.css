@@ -1,3 +1,19 @@
 :root {
   --font-inter: 'Inter Variable', system-ui, sans-serif;
 }
+
+/* Map beUI chart and portal colors to the existing Board UI theme. */
+@theme inline {
+  --color-background: var(--color-background-primary-default);
+  --color-foreground: var(--color-text-primary);
+  --color-muted-foreground: var(--color-text-secondary);
+  --color-border: var(--color-border-button-default);
+  --color-ring: var(--color-border-focus-ring);
+}
+
+:root,
+.dark {
+  --background: var(--color-background-primary-default);
+  --foreground: var(--color-text-primary);
+  --muted-foreground: var(--color-text-secondary);
+}

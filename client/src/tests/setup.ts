@@ -9,6 +9,12 @@ vi.stubGlobal('ResizeObserver', class {
   disconnect() {}
 });
 
+vi.stubGlobal('IntersectionObserver', class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+});
+
 beforeEach(() => {
   localStorage.clear();
   vi.resetAllMocks();

@@ -18,6 +18,8 @@
 | `/monitors/:id` | `MonitorDetailPage` | Protected | Displays monitor metadata, 24h metrics, "Check now" button, and paginated check history. |
 | `*` | `NotFoundPage` | Public | Displays a 404 message with a link back to `/`. |
 
+Dashboard cards show the last 24 hours in hourly availability segments. The monitor detail page shows 30-minute segments and a line chart of average successful response times. Availability is red if any check in the period failed, green if all recorded checks succeeded, and gray when no checks were recorded. Tooltips show the period, its check counts, and the recorded HTTP status or error when available. Changes to the check-history page leave both charts on the full 24-hour window.
+
 ### `ProtectedRoute` Behaviour
 1. While `AuthContext` is verifying an existing token on initial app load (`isInitializing === true`), render a centered loading spinner.
 2. If `user` is `null`, redirect to `/login` using `<Navigate to="/login" replace />`.

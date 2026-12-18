@@ -157,6 +157,8 @@ For non-validation errors (e.g., 401, 404, 429, 500), `errors` is an empty array
 
 ### `GET /api/monitors`
 Returns all monitors owned by the authenticated user, enriched with 24-hour metrics.
+
+Every monitor object also includes `activity`, with an ISO 8601 `startAt`, `bucketMinutes: 30`, and an array of populated `buckets` for the same 24-hour window. Each bucket contains its zero-based `index`, `checks`, `failures`, `avgSuccessfulResponseMs` (or `null` if none succeeded), and a `sample` with `checkedAt`, `statusCode`, and `errorMessage`. The sample is the latest failure in that period when one exists, otherwise the latest check. Missing bucket indices represent periods with no recorded checks.
 - **Auth Required**: Yes
 - **Success Response (`200`)**:
 ```json

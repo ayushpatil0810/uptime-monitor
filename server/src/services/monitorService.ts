@@ -1,12 +1,10 @@
-import type { Types } from 'mongoose';
 import { CheckResult } from '../models/CheckResult';
 import { Monitor } from '../models/Monitor';
 import { ApiError } from '../utils/ApiError';
 import { logger } from '../utils/logger';
 import { validateUrlForSsrf } from '../utils/ssrfGuard';
+import { emptyMonitorStats, getStatsByMonitor, summarizeFirstCheck } from './monitorStats';
 import { checkMonitor } from './pingService';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 type MonitorDocument = InstanceType<typeof Monitor>;
 type CheckDocument = InstanceType<typeof CheckResult>;
@@ -23,52 +21,7 @@ export interface PaginationInput {
   limit?: number;
 }
 
-interface MonitorStats {
-  uptimePercentage24h: number | null;
-  avgResponseTimeMs24h: number | null;
-}
-
-interface CheckSummary {
-  _id: Types.ObjectId;
-  totalChecks: number;
-  upChecks: number;
-  sumResponseTimeMs: number;
-}
-
-const EMPTY_STATS: MonitorStats = {
-  uptimePercentage24h: null,
-  avgResponseTimeMs24h: null,
-};
-
-async function getStatsByMonitor(monitorIds: Types.ObjectId[]) {
-  if (!monitorIds.length) {
-    return new Map<string, MonitorStats>();
-  }
-
-  const summaries = await CheckResult.aggregate<CheckSummary>([
-    { $match: { monitor: { $in: monitorIds }, checkedAt: { $gte: new Date(Date.now() - DAY_MS) } } },
-    {
-      $group: {
-        _id: '$monitor',
-        totalChecks: { $sum: 1 },
-        upChecks: { $sum: { $cond: [{ $eq: ['$status', 'up'] }, 1, 0] } },
-        sumResponseTimeMs: { $sum: '$responseTimeMs' },
-      },
-    },
-  ]);
-
-  return new Map<string, MonitorStats>(
-    summaries.map(({ _id, totalChecks, upChecks, sumResponseTimeMs }) => [
-      _id.toString(),
-      {
-        uptimePercentage24h: Number(((upChecks / totalChecks) * 100).toFixed(2)),
-        avgResponseTimeMs24h: Math.round(sumResponseTimeMs / totalChecks),
-      },
-    ])
-  );
-}
-
-function toMonitorDto(monitor: MonitorDocument, stats: MonitorStats = EMPTY_STATS) {
+function toMonitorDto(monitor: MonitorDocument, stats = emptyMonitorStats()) {
   return {
     id: monitor._id.toString(),
     name: monitor.name,
@@ -145,10 +98,7 @@ export async function createMonitor(
     logger.error('Initial monitor check could not be saved');
     return toMonitorDto(monitor);
   }
-  return toMonitorDto(initialCheck.monitor, {
-    uptimePercentage24h: initialCheck.checkResult.status === 'up' ? 100 : 0,
-    avgResponseTimeMs24h: initialCheck.checkResult.responseTimeMs,
-  });
+  return toMonitorDto(initialCheck.monitor, summarizeFirstCheck(initialCheck.checkResult));
 }
 
 async function validateMonitorUrl(url: string): Promise<void> {

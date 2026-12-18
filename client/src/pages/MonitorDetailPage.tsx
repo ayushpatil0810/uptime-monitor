@@ -7,6 +7,7 @@ import { ApiError } from '../api/axiosClient';
 import { CheckHistoryTable } from '../components/CheckHistoryTable';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { checkDateTime, MonitorMetrics } from '../components/MonitorCard';
+import { MonitorCharts } from '../components/MonitorCharts';
 import { MonitorFormModal } from '../components/MonitorFormModal';
 import { StatusBadge } from '../components/StatusBadge';
 import { useMonitorDetail } from '../hooks/useMonitorDetail';
@@ -100,6 +101,7 @@ function MonitorDetail({ id }: { id: string }) {
           </div>
         </dl>
       </section>
+      {monitor.activity && <MonitorCharts activity={monitor.activity} />}
       <section className="flex min-w-0 flex-col gap-4">
         <h2 className="text-title-3-semibold">Check history</h2>
         {historyError && (

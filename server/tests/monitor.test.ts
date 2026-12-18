@@ -44,6 +44,10 @@ test('checks the monitor on creation and returns the first result in its metrics
     lastCheckedAt: expect.any(String),
     uptimePercentage24h: 100,
     avgResponseTimeMs24h: expect.any(Number),
+    activity: {
+      bucketMinutes: 30,
+      buckets: [{ index: 47, checks: 1, failures: 0, avgSuccessfulResponseMs: expect.any(Number) }],
+    },
   });
   expect(await CheckResult.countDocuments({ monitor: monitor.id })).toBe(1);
 });
@@ -93,13 +97,28 @@ test('lists only owned monitors and calculates statistics from the last 24 hours
   await CheckResult.create([
     { monitor: monitor.id, status: 'up', responseTimeMs: 100 },
     { monitor: monitor.id, status: 'up', responseTimeMs: 150 },
-    { monitor: monitor.id, status: 'down', responseTimeMs: 101 },
+    { monitor: monitor.id, status: 'down', statusCode: 503, errorMessage: 'HTTP 503', responseTimeMs: 101 },
     { monitor: monitor.id, status: 'down', responseTimeMs: 5000, checkedAt: older },
   ]);
   const owner = await request(app).get(endpoint).auth(ownerToken, { type: 'bearer' }).expect(200);
   const other = await request(app).get(endpoint).auth(otherToken, { type: 'bearer' }).expect(200);
   expect(owner.body.data.monitors).toEqual([
-    expect.objectContaining({ id: monitor.id, uptimePercentage24h: 66.67, avgResponseTimeMs24h: 117 }),
+    expect.objectContaining({
+      id: monitor.id,
+      uptimePercentage24h: 66.67,
+      avgResponseTimeMs24h: 117,
+      activity: expect.objectContaining({
+        startAt: expect.any(String),
+        bucketMinutes: 30,
+        buckets: [{
+          index: 47,
+          checks: 3,
+          failures: 1,
+          avgSuccessfulResponseMs: 125,
+          sample: { checkedAt: expect.any(String), statusCode: 503, errorMessage: 'HTTP 503' },
+        }],
+      }),
+    }),
   ]);
   expect(other.body.data.monitors).toEqual([expect.objectContaining({ id: otherMonitor.id })]);
 });

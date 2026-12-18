@@ -2,6 +2,7 @@ import { RiDeleteBinLine } from '@remixicon/react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/base/buttons/button';
 import type { Monitor } from '../api/monitorApi';
+import { MonitorAvailability } from './MonitorAvailability';
 import { StatusBadge } from './StatusBadge';
 
 interface MonitorCardProps {
@@ -53,6 +54,13 @@ export function MonitorCard({ monitor, toggling, onToggle, onEdit, onDelete }: M
       <div className="rounded-xl bg-background-secondary-default p-3">
         <MonitorMetrics monitor={monitor} />
       </div>
+      {monitor.activity && (
+        <MonitorAvailability
+          activity={monitor.activity}
+          compact
+          label={`${name} availability over the last 24 hours`}
+        />
+      )}
       <dl className="flex flex-col gap-2 text-body-regular">
         <div className="flex justify-between gap-3">
           <dt className="text-text-secondary">Schedule</dt>

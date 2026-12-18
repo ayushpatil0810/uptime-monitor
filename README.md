@@ -7,6 +7,7 @@ Service Uptime Monitor helps small teams track whether their websites and APIs a
 - Register and sign in with JWT authentication and rate-limited auth routes.
 - Add, edit, pause, resume, and delete HTTP or HTTPS monitors. A new monitor runs its first check when saved. Active monitors then run at their chosen 1, 5, 10, or 30-minute interval.
 - See current status, last checked time, 24-hour uptime, and average response time.
+- Spot failed checks on dashboard availability strips and inspect 24-hour availability and response-time charts on each monitor.
 - Trigger a check on demand and browse paginated history with HTTP status, latency, and error messages.
 
 ## Screenshots
@@ -17,7 +18,7 @@ Service Uptime Monitor helps small teams track whether their websites and APIs a
 
 ## Stack and architecture
 
-- **Client** — React, TypeScript, Vite, React Router, Axios, Board UI, and Tailwind CSS.
+- **Client** — React, TypeScript, Vite, React Router, Axios, Board UI, Tailwind CSS, and [beUI charts](https://beui.dev/charts).
 - **Server** — Node.js, TypeScript, Express, Mongoose, MongoDB, `express-validator`, `jsonwebtoken`, `bcryptjs`, `node-cron`, Axios, Helmet, CORS, Morgan, and dotenv.
 - **Tests** — Jest, ts-jest, Supertest, and `mongodb-memory-server` on the server. Vitest, jsdom, and React Testing Library on the client.
 
