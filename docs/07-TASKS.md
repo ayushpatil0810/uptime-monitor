@@ -198,12 +198,12 @@ Work through these 30 tasks **in numerical order**, in batches of three to five 
 - **Acceptance Criteria**: Every manual QA item passes cleanly.
 - **Manual Verify**: Complete the QA checklist in `docs/08-TESTING-PLAN.md`.
 
-### - [ ] T29: Finalize `README.md`, `11-CODE0-USAGE-LOG.md` & `12-KNOWN-LIMITATIONS.md`
+### - [x] T29: Finalize `README.md`, `11-CODE0-USAGE-LOG.md` & `12-KNOWN-LIMITATIONS.md`
 - **Files**: `README.md`, screenshots, and the supporting project documentation in `docs/`
 - **Instructions**: Copy `README.template.md` to `README.md`, replace all `<!-- TODO -->` placeholders with real screenshots/demo links and real Code0 notes from `docs/11-CODE0-USAGE-LOG.md`, and add any project-specific limitations discovered during testing.
 - **Acceptance Criteria**: Zero `<!-- TODO -->` markers remain in `README.md`.
 - **Manual Verify**: Preview `README.md` in a Markdown viewer.
-- **Status**: The README, screenshots, limitations, and verified Codex entries are complete. Code0-specific evidence is pending.
+- **Status**: `README.md`, screenshots, limitations, CodeZero Graph inspection, and verified Codex entries are complete.
 
 ### - [x] T30: Fresh-Clone Verification & Submission Audit
 - **Files**: `docs/14-SUBMISSION-CHECKLIST.md`, `docs/07-TASKS.md`, `docs/progress.md`
