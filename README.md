@@ -1,24 +1,22 @@
 # Service Uptime Monitor
 
-A web app that automatically checks whether your websites and online services are up, measures how fast they respond, and keeps a history of outages in one simple dashboard.
+Think of this as a 24/7 health checker for websites. Instead of visiting your sites manually to see if they still work, this app checks them automatically and shows whether they are online, how fast they load, and when they went down.
 
 ---
 
-## Use Cases
-- **Catch outages early**: Spot when a website, store, or API stops working before customers notice.
-- **Track reliability and speed**: Check 24-hour uptime and average load time at a glance.
-- **Verify deployments**: Click **Check now** right after releasing an update to confirm the site responds.
-- **Investigate past issues**: Review a timestamped log of failures, timeouts, and error messages.
-- **Watch upcoming domains**: Add domains that are not live yet and track them until they come online.
+## Who Is It For?
+- **Small teams & founders**: Know when a company website, store, or app goes offline before customers complain.
+- **Support & operations**: Check recent outages and load speeds quickly without digging through technical logs.
+- **Developers**: Confirm a site is live right after publishing an update.
 
 ---
 
 ## Core Features
-- **Private Accounts**: Sign up and log in so each user only sees their own monitors.
-- **Monitor Management**: Add, edit, pause/resume, and delete website or API monitors with `1`, `5`, `10`, or `30`-minute intervals.
-- **Automatic Checks**: Pings active monitors on schedule in the background, including domains that are currently down or unreachable.
-- **24-Hour Dashboard**: Shows current status (`Up`, `Down`, `Pending`), uptime percentage, average response time, and an availability strip.
-- **On-Demand Checks & History**: Trigger an instant **Check now** test, view 24-hour charts, and browse paginated check logs with status codes and errors.
+- **Private Accounts**: Sign up and log in to manage only your own websites.
+- **Manage Websites**: Add, edit, pause, or delete sites anytime.
+- **Automatic Monitoring**: Checks active sites on a set schedule in the background.
+- **Instant Checks**: Test any site immediately with one click.
+- **Uptime & History**: View 24-hour uptime, response speed, charts, and past failures.
 
 ---
 
