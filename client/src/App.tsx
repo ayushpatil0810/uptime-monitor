@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -37,7 +38,7 @@ function MonitorRoute({ detail = false }: { detail?: boolean }) {
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <div className="min-h-dvh bg-background-full text-text-primary">
           <Navbar />
           <Routes>
@@ -46,7 +47,7 @@ export function App() {
               <Route path="/register" element={<RegisterPage />} />
             </Route>
             <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<MonitorRoute />} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/monitors/:id" element={<MonitorRoute detail />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
