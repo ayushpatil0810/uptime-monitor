@@ -77,3 +77,9 @@ monitorRouter.get(
   validateMiddleware,
   asyncHandler(monitorController.getChecks)
 );
+monitorRouter.post(
+  '/:id/check-now',
+  validateId,
+  validateMiddleware,
+  asyncHandler(monitorController.checkNow)
+);

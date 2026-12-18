@@ -3,6 +3,7 @@ import { CheckResult } from '../models/CheckResult';
 import { Monitor } from '../models/Monitor';
 import { ApiError } from '../utils/ApiError';
 import { validateUrlForSsrf } from '../utils/ssrfGuard';
+import { checkMonitor } from './pingService';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -197,4 +198,10 @@ export async function getMonitorChecks(
       : [];
 
   return { items: items.map(toCheckDto), pagination: { page, limit, total, totalPages } };
+}
+
+export async function checkNow(userId: string, monitorId: string) {
+  const target = await findOwnedMonitor(userId, monitorId);
+  const { checkResult, monitor } = await checkMonitor(target);
+  return { checkResult: toCheckDto(checkResult), monitor: await withStats(monitor) };
 }

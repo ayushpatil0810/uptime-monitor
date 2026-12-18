@@ -46,3 +46,8 @@ export const getChecks: RequestHandler = async (req, res) => {
   const data = await monitorService.getMonitorChecks(getUserId(req), getMonitorId(req), pagination);
   res.json({ success: true, data });
 };
+
+export const checkNow: RequestHandler = async (req, res) => {
+  const data = await monitorService.checkNow(getUserId(req), getMonitorId(req));
+  res.status(201).json({ success: true, data });
+};
