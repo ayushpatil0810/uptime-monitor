@@ -1,16 +1,24 @@
 # Service Uptime Monitor
 
-A lightweight full-stack MERN application that helps small teams monitor websites and APIs, automatically track availability on a schedule, view 24-hour uptime and response-time metrics, and inspect paginated check history.
+A web app that automatically checks whether your websites and online services are up, measures how fast they respond, and keeps a history of outages in one simple dashboard.
+
+---
+
+## Use Cases
+- **Catch outages early**: Spot when a website, store, or API stops working before customers notice.
+- **Track reliability and speed**: Check 24-hour uptime and average load time at a glance.
+- **Verify deployments**: Click **Check now** right after releasing an update to confirm the site responds.
+- **Investigate past issues**: Review a timestamped log of failures, timeouts, and error messages.
+- **Watch upcoming domains**: Add domains that are not live yet and track them until they come online.
 
 ---
 
 ## Core Features
-- **JWT Authentication**: User registration and login with `bcryptjs` password hashing and rate-limited auth routes.
-- **Monitor Management (CRUD)**: Add, edit, pause/resume, and delete HTTP/HTTPS monitors with configurable check intervals (`1`, `5`, `10`, or `30` minutes). A new monitor runs its first check when saved, and unresolvable domains can still be saved and tracked as `down`.
-- **Automated Background Checks**: In-process `node-cron` scheduler polls every 5 seconds and pings active monitors when their interval elapses, with request timeouts (`PING_TIMEOUT_MS`) and SSRF protection against localhost/private IP ranges.
-- **Health Dashboard**: Displays current status (`up`, `down`, `pending`), last checked timestamp, 24-hour uptime percentage, 24-hour average response time, and compact 24-hour availability strips.
-- **Monitor Detail & On-Demand Checks**: 24-hour availability and response-time charts ([beUI charts](https://beui.dev/charts)), paginated check history table (status, HTTP code, latency, error message), and an instant **Check now** trigger.
-- **Consistent Validation & Error Handling**: Validated forms on the client and `express-validator` + centralized error envelopes on the server, plus a Board UI 404 Not Found page.
+- **Private Accounts**: Sign up and log in so each user only sees their own monitors.
+- **Monitor Management**: Add, edit, pause/resume, and delete website or API monitors with `1`, `5`, `10`, or `30`-minute intervals.
+- **Automatic Checks**: Pings active monitors on schedule in the background, including domains that are currently down or unreachable.
+- **24-Hour Dashboard**: Shows current status (`Up`, `Down`, `Pending`), uptime percentage, average response time, and an availability strip.
+- **On-Demand Checks & History**: Trigger an instant **Check now** test, view 24-hour charts, and browse paginated check logs with status codes and errors.
 
 ---
 
