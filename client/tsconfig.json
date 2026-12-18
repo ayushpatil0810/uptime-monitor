@@ -6,6 +6,7 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./*"] },
     "strict": true,
     "skipLibCheck": true
   },
