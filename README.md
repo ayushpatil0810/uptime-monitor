@@ -48,7 +48,9 @@ See [docs/02-ARCHITECTURE.md](docs/02-ARCHITECTURE.md) for full diagrams, folder
 - **Dashboard**:
   ![Dashboard showing monitor status, 24-hour uptime, and availability strips](docs/screenshots/dashboard.png)
 - **Monitor Detail**:
-  ![Monitor detail with 24-hour charts and check history](docs/screenshots/monitor-detail.png)
+  ![Monitor detail with 24-hour response-time chart](docs/screenshots/monitor-detail.png)
+- **Availability & Check History**:
+  ![Monitor availability strip and paginated check history table](docs/screenshots/check-history.png)
 
 ---
 
