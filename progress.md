@@ -1,5 +1,5 @@
 # Progress
 
-- **Complete.** T01–T20 include scheduled checks, graceful shutdown, the client API and session, routing, and login and registration.
-- **Verified.** Type checks, the Vite build, a live cron tick and shutdown, and Chrome auth flows against the local API passed.
-- **Next.** T21 adds reusable monitor components. Dashboard and detail screens are wired in T22–T23.
+- **Complete.** T01–T25 include the monitor dashboard and detail screens, check history, and the backend integration suite.
+- **Verified.** Type checks, the Vite build, Chrome monitor flows, and 22 Jest integration tests passed. Open-handle detection reported no leaks.
+- **Next.** T26 adds ping and scheduler unit tests.
