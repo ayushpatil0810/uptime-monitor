@@ -1,81 +1,142 @@
 # Service Uptime Monitor
 
-Service Uptime Monitor helps small teams track whether their websites and APIs are reachable. It records scheduled and on-demand checks and shows recent uptime and response times in one dashboard.
+A lightweight full-stack MERN application that helps small teams monitor websites and APIs, automatically track availability on a schedule, view 24-hour uptime and response-time metrics, and inspect paginated check history.
 
-## Features
+---
 
-- Register and sign in with JWT authentication and rate-limited auth routes.
-- Add, edit, pause, resume, and delete HTTP or HTTPS monitors. A new monitor runs its first check when saved. Active monitors then run at their chosen 1, 5, 10, or 30-minute interval.
-- See current status, last checked time, 24-hour uptime, and average response time.
-- Spot failed checks on dashboard availability strips and inspect 24-hour availability and response-time charts on each monitor.
-- Trigger a check on demand and browse paginated history with HTTP status, latency, and error messages.
+## Core Features
+- **JWT Authentication**: User registration and login with `bcryptjs` password hashing and rate-limited auth routes.
+- **Monitor Management (CRUD)**: Add, edit, pause/resume, and delete HTTP/HTTPS monitors with configurable check intervals (`1`, `5`, `10`, or `30` minutes). A new monitor runs its first check when saved, and unresolvable domains can still be saved and tracked as `down`.
+- **Automated Background Checks**: In-process `node-cron` scheduler polls every 5 seconds and pings active monitors when their interval elapses, with request timeouts (`PING_TIMEOUT_MS`) and SSRF protection against localhost/private IP ranges.
+- **Health Dashboard**: Displays current status (`up`, `down`, `pending`), last checked timestamp, 24-hour uptime percentage, 24-hour average response time, and compact 24-hour availability strips.
+- **Monitor Detail & On-Demand Checks**: 24-hour availability and response-time charts ([beUI charts](https://beui.dev/charts)), paginated check history table (status, HTTP code, latency, error message), and an instant **Check now** trigger.
+- **Consistent Validation & Error Handling**: Validated forms on the client and `express-validator` + centralized error envelopes on the server, plus a Board UI 404 Not Found page.
 
-## Screenshots
+---
 
-| Sign in | Monitor dashboard | Monitor detail and check history |
-| --- | --- | --- |
-| ![Sign-in form](docs/screenshots/login.png) | ![Dashboard showing monitor status and uptime](docs/screenshots/dashboard.png) | ![Monitor detail with saved check results](docs/screenshots/monitor-detail.png) |
+## Tech Stack
+- **Language**: TypeScript with strict type checking in both packages
+- **Backend**: Node.js, Express, Mongoose, `express-validator`, `jsonwebtoken`, `bcryptjs`, `node-cron`, `axios`, `helmet`, `cors`, `morgan`, `dotenv`
+- **Frontend**: React (Vite), React Router, Axios, [Board UI](https://www.boardui.com/), Tailwind CSS, [beUI charts](https://beui.dev/charts)
+- **Database**: MongoDB (with compound indexes and TTL retention on check history)
+- **Testing**: Jest, Supertest, `mongodb-memory-server` (backend); Vitest, React Testing Library (frontend)
 
-## Stack and architecture
+---
 
-- **Client** — React, TypeScript, Vite, React Router, Axios, Board UI, Tailwind CSS, and [beUI charts](https://beui.dev/charts).
-- **Server** — Node.js, TypeScript, Express, Mongoose, MongoDB, `express-validator`, `jsonwebtoken`, `bcryptjs`, `node-cron`, Axios, Helmet, CORS, Morgan, and dotenv.
-- **Tests** — Jest, ts-jest, Supertest, and `mongodb-memory-server` on the server. Vitest, jsdom, and React Testing Library on the client.
+## Architecture Overview
+```mermaid
+flowchart LR
+    User[Browser / User] --> Client[React + Vite SPA<br/>Board UI + beUI Charts + Axios]
+    Client -->|REST API + JWT| Server[Express API<br/>helmet, cors, morgan]
+    Server --> MW[Auth & Rate-Limit<br/>Middleware]
+    MW --> Controllers[Thin Controllers]
+    Controllers --> Services[Auth / Monitor / Ping Services]
+    Cron[node-cron Scheduler<br/>Polls every 5 seconds] --> Services
+    Services --> Guard[SSRF Guard<br/>DNS & IP Validation]
+    Guard -->|HTTP GET + Timeout| Targets[(Monitored URLs)]
+    Services --> Models[Mongoose Models]
+    Models --> DB[(MongoDB)]
+```
+See [docs/02-ARCHITECTURE.md](docs/02-ARCHITECTURE.md) for full diagrams, folder layout, and design rationale.
 
-The React app calls an Express JSON API. Services handle database operations and monitor checks. The scheduler looks for due monitors every five seconds and respects each monitor’s interval. MongoDB stores check history with a TTL index, and the monitor service aggregates the latest 24 hours when the dashboard or detail page requests metrics. See the [architecture](docs/02-ARCHITECTURE.md) and [API specification](docs/04-API-SPEC.md).
+---
 
-## Local setup
+## Screenshots & Demo
 
-Use Node.js 24 LTS with npm 11. Start a local MongoDB instance or have a MongoDB Atlas connection string ready. Verification used Node.js 24 and MongoDB 7.
+- **Sign In**:
+  ![Sign-in form](docs/screenshots/login.png)
+- **Dashboard**:
+  ![Dashboard showing monitor status, 24-hour uptime, and availability strips](docs/screenshots/dashboard.png)
+- **Monitor Detail**:
+  ![Monitor detail with 24-hour charts and check history](docs/screenshots/monitor-detail.png)
 
-Clone the [private GitHub repository](https://github.com/ayushpatil0810/uptime-monitor) using an account with access, then run these commands from its root.
+---
 
-```sh
-npm --prefix server ci
-npm --prefix client ci
-cp server/.env.example server/.env
-cp client/.env.example client/.env
+## Prerequisites
+- Node.js v20+ LTS (verification used Node.js 24 LTS)
+- npm v9+ (verification used npm 11)
+- MongoDB v6+ (local instance or MongoDB Atlas URI)
+
+---
+
+## Setup & Installation
+```bash
+# 1. Clone the repository
+git clone https://github.com/ayushpatil0810/uptime-monitor.git
+cd uptime-monitor
+
+# 2. Configure and install backend
+cd server
+npm ci
+cp .env.example .env
+# Edit server/.env and set MONGO_URI and JWT_SECRET
+
+# 3. Configure and install frontend
+cd ../client
+npm ci
+cp .env.example .env
 ```
 
-Use `Copy-Item server/.env.example server/.env` and `Copy-Item client/.env.example client/.env` in PowerShell.
+In PowerShell, copy the templates with `Copy-Item server/.env.example server/.env` and `Copy-Item client/.env.example client/.env`.
 
-In `server/.env`, set `MONGO_URI` and replace the `JWT_SECRET` placeholder. Generate a secret locally with this command.
-
-```sh
+Generate a local `JWT_SECRET` with:
+```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Start the two packages in separate terminals from the repository root.
+See [docs/09-SETUP.md](docs/09-SETUP.md) for environment settings and troubleshooting.
 
-```sh
-npm --prefix server run dev
+---
+
+## Running the Application
+```bash
+# Terminal 1 — Start backend (http://localhost:5000)
+cd server
+npm run dev
+
+# Terminal 2 — Start frontend (http://localhost:5173)
+cd client
+npm run dev
 ```
 
-```sh
-npm --prefix client run dev
+Open [http://localhost:5173](http://localhost:5173) to register and add a monitor. The backend health endpoint is [http://localhost:5000/api/health](http://localhost:5000/api/health).
+
+---
+
+## Running Tests
+```bash
+# Backend typecheck and tests (Jest + Supertest + mongodb-memory-server)
+cd server
+npm run typecheck
+npm test
+
+# Frontend typecheck and tests (Vitest + React Testing Library)
+cd client
+npm run typecheck
+npm test
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to register and add a monitor. The backend health endpoint is [http://localhost:5000/api/health](http://localhost:5000/api/health). See the [setup guide](docs/09-SETUP.md) for environment settings and troubleshooting.
+Backend tests start their own temporary MongoDB instance via `mongodb-memory-server`. The first run downloads a MongoDB binary; set `MONGOMS_DOWNLOAD_DIR` to reuse an existing cache directory.
 
-## Verification
+---
 
-```sh
-npm --prefix server run typecheck
-npm --prefix server test
-npm --prefix client run typecheck
-npm --prefix client test
-```
+## AI Development Experience (Code0)
+The verified AI development history in [docs/11-CODE0-USAGE-LOG.md](docs/11-CODE0-USAGE-LOG.md) covers work completed with Codex in this workspace (Code0-specific evidence remains pending):
 
-Backend tests start their own MongoDB instance. The first install or test run may download a MongoDB binary. If a compatible binary is already cached, set `MONGOMS_DOWNLOAD_DIR` to that cache directory before installing or testing.
+1. **T05 · User model**: Added schema validation, unique email index, default `passwordHash` exclusion, and safe JSON serialization. Strict type checking caught a missing timestamp field on the inferred document type, which was fixed by making schema types explicit and verified against MongoDB.
+2. **T16–T17 · Scheduler and shutdown**: Implemented due-monitor selection, overlap prevention, and graceful shutdown draining the active tick. Verified interval boundaries, skipped paused monitors, isolated rejected checks, and live cron persistence.
+3. **T18–T20 · Authentication UI**: Built session restoration, protected routes, and Board UI login/register forms. Browser testing verified registration, loading states, inline/server errors, logout, reload persistence, and automatic session clearing on `401`.
+4. **T21–T23 · Monitor UI**: Built dashboard CRUD, **Check now**, and paginated check history. Browser QA caught an accessibility warning on interval options (fixed with explicit text values), verified retry behavior on paginated history, and added route splitting to remove the production bundle-size warning.
+5. **T26–T27 · Automated tests**: Added scheduler/ping unit tests and component tests for login, dashboard, and monitor detail. Narrowed the DNS mock to the all-address lookup overload and scoped the observer stub for `jsdom` compatibility.
 
-## AI development experience
+---
 
-Codex assisted this implementation. The [AI development log](docs/11-CODE0-USAGE-LOG.md) records completed tasks, verification, and corrections from this session. Code0-specific evidence remains pending.
+## Known Limitations & Future Work
+- **Single-instance scheduler**: `node-cron` runs in-process and would duplicate checks if scaled horizontally without a distributed queue/lock.
+- **No alerting**: Downtime is visible on the dashboard only (no email, Slack, or webhook notifications).
+- **Single-region checks**: Pings originate from one server location.
+- **In-memory auth rate limiter**: Counters reset on server restart.
+- **SSRF edge cases**: Redirects are disabled (`maxRedirects: 0`), and DNS-rebinding protection is best-effort.
+- **No live dashboard push**: Metrics refresh on load, manual refresh, or action; scheduled checks do not push live updates over WebSockets/SSE.
 
-## Known limitations
-
-- The scheduler and auth rate limiter run in one API process. Multiple instances need shared coordination.
-- Dashboard metrics refresh when data is fetched or updated by an action. Scheduled checks do not push live updates to the browser.
-- Checks use HTTP GET from one server location. The app has no downtime notifications.
-
-See [known limitations](docs/12-KNOWN-LIMITATIONS.md) for retention, authentication, and environment details.
+See [docs/12-KNOWN-LIMITATIONS.md](docs/12-KNOWN-LIMITATIONS.md) for full details.

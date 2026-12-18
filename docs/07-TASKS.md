@@ -206,7 +206,7 @@ Work through these 30 tasks **in numerical order**, in batches of three to five 
 - **Status**: The README, screenshots, limitations, and verified Codex entries are complete. Code0-specific evidence is pending.
 
 ### - [x] T30: Fresh-Clone Verification & Submission Audit
-- **Files**: `docs/14-SUBMISSION-CHECKLIST.md`, `docs/07-TASKS.md`, `progress.md`
+- **Files**: `docs/14-SUBMISSION-CHECKLIST.md`, `docs/07-TASKS.md`, `docs/progress.md`
 - **Instructions**: Clone the repo into a fresh temporary folder, follow `README.md` / `docs/09-SETUP.md` from scratch, run type checks and tests in both packages, and verify every checkbox in `docs/14-SUBMISSION-CHECKLIST.md`.
 - **Acceptance Criteria**: Fresh clone installs, runs, and passes type checks and tests with zero undocumented steps.
 - **Manual Verify**: Complete `docs/14-SUBMISSION-CHECKLIST.md`.
