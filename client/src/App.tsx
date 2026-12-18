@@ -1,12 +1,20 @@
 import { RiPulseLine } from '@remixicon/react';
-import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { Spinner } from '@/components/base/spinner/spinner';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
-import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(({ DashboardPage }) => ({
+  default: DashboardPage,
+})));
+const MonitorDetailPage = lazy(() => import('./pages/MonitorDetailPage').then(({ MonitorDetailPage }) => ({
+  default: MonitorDetailPage,
+})));
 
 function AuthLayout() {
   return (
@@ -26,15 +34,6 @@ function AuthLayout() {
   );
 }
 
-function MonitorRoute({ detail = false }: { detail?: boolean }) {
-  return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-10">
-      <h1 className="text-title-2-medium">{detail ? 'Monitor details' : 'Monitors'}</h1>
-      {detail && <Link className="text-body-medium underline" to="/">Back to monitors</Link>}
-    </main>
-  );
-}
-
 export function App() {
   return (
     <AuthProvider>
@@ -46,9 +45,13 @@ export function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
             </Route>
-            <Route element={<ProtectedRoute />}>
+            <Route element={
+              <Suspense fallback={<main className="flex justify-center py-12"><Spinner aria-label="Loading page" /></main>}>
+                <ProtectedRoute />
+              </Suspense>
+            }>
               <Route path="/" element={<DashboardPage />} />
-              <Route path="/monitors/:id" element={<MonitorRoute detail />} />
+              <Route path="/monitors/:id" element={<MonitorDetailPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
